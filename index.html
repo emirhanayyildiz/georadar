@@ -495,7 +495,7 @@
                 document.getElementById("last-sync").textContent =
                     "Son güncelleme: " + new Date().toLocaleTimeString("tr-TR");
             } catch (err) {
-                quakeListEl.innerHTML = `<div style="color:#fca5a5; text-align:center; padding:20px;">Deprem verisi alınırken bağlantı hatası oluştu.</div>`;
+                quakeListEl.textContent = "Deprem verisi alınırken bağlantı hatası oluştu.";
             }
         }
 
@@ -527,25 +527,36 @@
         function renderQuakeList() {
             const list = getFilteredQuakes();
             if (list.length === 0) {
-                quakeListEl.innerHTML = `<div style="color:#94a3b8; text-align:center; padding:24px;">Seçili filtreye uygun deprem kaydı bulunamadı.</div>`;
+                quakeListEl.textContent = "Seçili filtreye uygun deprem kaydı bulunamadı.";
                 return;
             }
 
-            quakeListEl.innerHTML = "";
+            quakeListEl.replaceChildren();
             list.slice(0, 50).forEach(q => {
                 const cls = q.mag >= 5.0 ? "mag-high" : q.mag >= 4.0 ? "mag-mid" : "mag-low";
                 const item = document.createElement("div");
                 item.className = "quake-item";
-                item.innerHTML = `
-                    <div class="mag-badge ${cls}">${q.mag.toFixed(1)}</div>
-                    <div class="quake-info">
-                        <div class="quake-place" title="${q.place}">${q.place}</div>
-                        <div class="quake-meta">
-                            <span>Derinlik: ${q.depth.toFixed(1)} km</span>
-                            <span>${timeAgo(q.time)}</span>
-                        </div>
-                    </div>
-                `;
+                const badge = document.createElement("div");
+                badge.className = `mag-badge ${cls}`;
+                badge.textContent = q.mag.toFixed(1);
+
+                const info = document.createElement("div");
+                info.className = "quake-info";
+
+                const place = document.createElement("div");
+                place.className = "quake-place";
+                place.title = q.place;
+                place.textContent = q.place;
+
+                const meta = document.createElement("div");
+                meta.className = "quake-meta";
+                const depth = document.createElement("span");
+                depth.textContent = `Derinlik: ${q.depth.toFixed(1)} km`;
+                const time = document.createElement("span");
+                time.textContent = timeAgo(q.time);
+                meta.append(depth, time);
+                info.append(place, meta);
+                item.append(badge, info);
                 item.addEventListener("click", () => {
                     selectedQuakeId = q.id;
                 });
@@ -687,7 +698,13 @@
                     tooltip.style.display = "block";
                     tooltip.style.left = Math.min(mx + 12, w - 220) + "px";
                     tooltip.style.top = Math.max(my - 45, 8) + "px";
-                    tooltip.innerHTML = `<strong>🛰️ Uluslararası Uzay İstasyonu</strong><br>İrtifa: ${currentISS.alt} km • Hız: ${currentISS.vel} km/s`;
+                    const title = document.createElement("strong");
+                    title.textContent = "🛰️ Uluslararası Uzay İstasyonu";
+                    tooltip.replaceChildren(
+                        title,
+                        document.createElement("br"),
+                        document.createTextNode(`İrtifa: ${currentISS.alt} km • Hız: ${currentISS.vel} km/s`)
+                    );
                     return;
                 }
             }
@@ -700,7 +717,14 @@
                     tooltip.style.display = "block";
                     tooltip.style.left = Math.min(mx + 12, w - 230) + "px";
                     tooltip.style.top = Math.max(my - 55, 8) + "px";
-                    tooltip.innerHTML = `<strong>M ${q.mag.toFixed(1)}</strong> — ${q.place}<br>Derinlik: ${q.depth.toFixed(1)} km • ${timeAgo(q.time)}`;
+                    const title = document.createElement("strong");
+                    title.textContent = `M ${q.mag.toFixed(1)}`;
+                    tooltip.replaceChildren(
+                        title,
+                        document.createTextNode(` — ${q.place}`),
+                        document.createElement("br"),
+                        document.createTextNode(`Derinlik: ${q.depth.toFixed(1)} km • ${timeAgo(q.time)}`)
+                    );
                     return;
                 }
             }
